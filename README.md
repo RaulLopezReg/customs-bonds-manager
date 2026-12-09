@@ -1,39 +1,48 @@
-# Sistema de Gestión y Almacén de Fianzas
-**Aduana Aérea Principal de Valencia - Departamento de Recaudación**
-*Proyecto de Aplicación - Análisis de Sistemas (IUTEPI)*
+# Customs Bonds Management System
+**Aduana Aérea Principal de Valencia — Revenue Department (Recaudación)**
+*Application project — Systems Analysis (IUTEPI)*
 
-## 📋 Resumen del Proyecto
-Aplicación de escritorio desarrollada en Python con interfaz gráfica Tkinter y base de datos relacional SQLite. Diseñada para resguardar, clasificar y gestionar las fianzas aduaneras, cumpliendo con las limitaciones de hardware y normativas de seguridad de un entorno gubernamental cerrado (sin conexión a internet).
+Desktop application in Python (Tkinter + SQLite) to register, classify and monitor **customs bonds** in a government customs office. Designed for a **closed environment**: limited office hardware, no internet connection, strict data-integrity requirements.
 
-## ⚙️ Características y Funcionamiento
-1. **Módulo de Alertas Automatizadas:**
-   - Al iniciar el programa, el sistema consulta el motor de base de datos.
-   - Despliega un panel con las fianzas que vencen en los próximos 30 días, facilitando los datos de contacto para la notificación oportuna.
+## Features
 
-2. **Directorio de Empresas (Gestión de Contactos):**
-   - Centraliza la información (RIF, Nombre, Teléfono, Correo).
-   - Implementa normalización de datos: es obligatorio registrar a la empresa antes de poder agendarle una fianza, evitando duplicidad e inconsistencias.
+1. **Automatic expiry alerts**
+   On startup, the system queries the database and displays a panel with every bond expiring within the **next 30 days**, together with the company's contact data, so notifications can be sent in time.
 
-3. **Gestión de Fianzas (Operaciones):**
-   - Agendamiento con cálculo automatizado de vencimiento a 1 año.
-   - Clasificación por categorías (*Vigente, Traslado, Vencida, etc.*).
-   - Inclusión de **Monto Asegurado** y **Observaciones** para mayor precisión administrativa.
+2. **Company directory (contact management)**
+   Centralizes company data (RIF, name, phone, email). Data is normalized: a company **must be registered** before any bond can be scheduled for it, avoiding duplicates and inconsistencies.
 
-## 🛡️ Seguridad, Auditoría e Integridad de Datos
-Para asegurar la estabilidad en equipos de oficina y evitar pérdidas de información, el sistema incorpora normativas estrictas a nivel de motor SQLite:
-- **Prevención de Pérdida de Datos (Journal Mode WAL):** Protege el archivo `.db` contra corrupción en caso de cortes de energía o cierres forzados.
-- **Trazabilidad:** Cada registro guarda internamente una huella de tiempo exacta (`CURRENT_TIMESTAMP`).
-- **Bloqueo por Integridad (RESTRICT):** Es imposible eliminar una empresa del directorio si tiene un historial de fianzas asociado, garantizando la preservación del archivo histórico.
-- **Validación Estricta (CHECK):** El motor rechaza fechas mal formateadas o RIFs incompletos.
-- **Rendimiento (INDEX):** La base de datos está indexada por fechas y RIF, reduciendo el consumo de memoria y CPU al mínimo durante las búsquedas.
+3. **Bond management**
+   - Scheduling with **automatic 1-year expiry calculation**.
+   - Classification by status (*Vigente* / active, *Traslado* / transferred, *Vencida* / expired, etc.).
+   - **Insured amount** and free-text **notes** for administrative precision.
 
-## 📁 Arquitectura de Archivos
-- `database.py`: Módulo backend que establece la conexión, crea las tablas con restricciones de seguridad y ejecuta las consultas CRUD.
-- `main.py`: Módulo frontend (GUI) que gestiona la interacción del usuario, captura de datos y renderizado de tablas usando Tkinter.
-- `fianzas_aduana.db`: Archivo único autogenerado donde se resguarda toda la información localmente.
+## Data integrity (enforced at the SQLite engine level)
 
-## 🚀 Instrucciones de Ejecución
-1. Copiar la carpeta del proyecto en el equipo local.
-2. Asegurar que Python 3.8+ esté instalado en el sistema.
-3. Abrir la terminal o consola de comandos en la ruta de la carpeta.
-4. Ejecutar el comando: `python main.py`
+- **WAL journal mode** — protects the `.db` file against corruption on power loss or forced shutdowns.
+- **Audit trail** — every record stores an exact `CURRENT_TIMESTAMP`.
+- **FK `RESTRICT`** — a company with bond history cannot be deleted, preserving the historical archive.
+- **`CHECK` constraints** — malformed dates and incomplete RIFs are rejected by the engine.
+- **Indexes** on dates and RIF keep CPU/memory usage minimal on office hardware.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `database.py` | Backend: connection, table creation with integrity constraints, CRUD queries |
+| `main.py` | Frontend: Tkinter GUI — forms, tables, alerts panel |
+| `fianzas_aduana.db` | Auto-generated on first run (local, single-file database) |
+
+## Getting started
+
+Requires only Python 3.8+ (Tkinter and sqlite3 are standard library — no external dependencies).
+
+```bash
+python main.py
+```
+
+The database file is created automatically on first run. **No real data is committed to this repository** — production data lives only on the office machine.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
